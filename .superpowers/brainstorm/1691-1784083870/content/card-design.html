@@ -1,0 +1,61 @@
+<h2>公开页节点卡片：信息密度与进度条形式</h2>
+<p class="subtitle">都基于磨砂玻璃质感。三种设计的信息量与视觉重心不同，掉线态一并演示（灰边框+遮罩）。</p>
+
+<div style="background:linear-gradient(120deg,#1a2980,#26d0ce);padding:1.4rem;border-radius:.6rem;margin-bottom:1rem">
+
+  <div class="label" style="color:#fff;margin-bottom:.5rem">A · 紧凑行 + 内联直条（信息扁平，一屏多机）</div>
+  <div data-choice="a" onclick="toggleSelect(this)" style="cursor:pointer;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);border-radius:.5rem;padding:.7rem .9rem;color:#1e293b;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;border:1px solid rgba(255,255,255,.5)">
+    <span style="font-weight:700;min-width:5.5rem">🟢 美国1</span>
+    <span style="font-size:.78rem;min-width:9rem">↑ 2.1MB/s&nbsp;&nbsp;↓ 880KB/s</span>
+    <div style="flex:1;min-width:8rem"><div style="font-size:.68rem;color:#475569">CPU 34%</div><div style="height:5px;background:rgba(0,0,0,.12);border-radius:3px"><div style="width:34%;height:100%;background:#3b82f6;border-radius:3px"></div></div></div>
+    <div style="flex:1;min-width:8rem"><div style="font-size:.68rem;color:#475569">内存 61%</div><div style="height:5px;background:rgba(0,0,0,.12);border-radius:3px"><div style="width:61%;height:100%;background:#3b82f6;border-radius:3px"></div></div></div>
+    <div style="flex:1.4;min-width:10rem"><div style="font-size:.68rem;color:#475569">流量 320GB / 1TB</div><div style="height:5px;background:rgba(0,0,0,.12);border-radius:3px"><div style="width:32%;height:100%;background:#10b981;border-radius:3px"></div></div></div>
+  </div>
+
+  <div class="label" style="color:#fff;margin:.9rem 0 .5rem">B · 圆环仪表卡（视觉重心在三环，类哪吒风 · 推荐）</div>
+  <div style="display:flex;gap:.9rem;flex-wrap:wrap">
+    <div data-choice="b" onclick="toggleSelect(this)" style="cursor:pointer;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);border-radius:.6rem;padding:.9rem;color:#1e293b;width:17rem;border:1px solid rgba(255,255,255,.5)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+        <span style="font-weight:700">🟢 美国1</span>
+        <span style="font-size:.68rem;color:#475569">在线 42 天</span>
+      </div>
+      <div style="display:flex;justify-content:space-around;margin-bottom:.6rem">
+        <div style="text-align:center"><div style="width:3.2rem;height:3.2rem;border-radius:50%;background:conic-gradient(#3b82f6 0 34%,rgba(0,0,0,.1) 34% 100%);display:flex;align-items:center;justify-content:center"><div style="width:2.3rem;height:2.3rem;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:700">34%</div></div><div style="font-size:.62rem;color:#475569;margin-top:.2rem">CPU</div></div>
+        <div style="text-align:center"><div style="width:3.2rem;height:3.2rem;border-radius:50%;background:conic-gradient(#3b82f6 0 61%,rgba(0,0,0,.1) 61% 100%);display:flex;align-items:center;justify-content:center"><div style="width:2.3rem;height:2.3rem;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:700">61%</div></div><div style="font-size:.62rem;color:#475569;margin-top:.2rem">内存</div></div>
+        <div style="text-align:center"><div style="width:3.2rem;height:3.2rem;border-radius:50%;background:conic-gradient(#f59e0b 0 78%,rgba(0,0,0,.1) 78% 100%);display:flex;align-items:center;justify-content:center"><div style="width:2.3rem;height:2.3rem;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:700">78%</div></div><div style="font-size:.62rem;color:#475569;margin-top:.2rem">磁盘</div></div>
+      </div>
+      <div style="font-size:.72rem;display:flex;justify-content:space-between;margin-bottom:.35rem"><span>↑ 2.1MB/s</span><span>↓ 880KB/s</span></div>
+      <div style="font-size:.66rem;color:#475569;display:flex;justify-content:space-between"><span>月流量（合计）</span><span>320GB / 1TB</span></div>
+      <div style="height:6px;background:rgba(0,0,0,.12);border-radius:3px;margin-top:.25rem"><div style="width:32%;height:100%;background:#10b981;border-radius:3px"></div></div>
+    </div>
+    <div style="position:relative;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);border-radius:.6rem;padding:.9rem;color:#1e293b;width:17rem;border:2px solid #94a3b8">
+      <div style="position:absolute;inset:0;background:rgba(100,116,139,.45);border-radius:.5rem;display:flex;align-items:center;justify-content:center"><span style="background:rgba(51,65,85,.85);color:#fff;font-size:.72rem;padding:.25rem .7rem;border-radius:99px">⚫ 暂时下线 · 3 分钟前</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;filter:grayscale(1);opacity:.55">
+        <span style="font-weight:700">日本7</span><span style="font-size:.68rem">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-around;filter:grayscale(1);opacity:.55">
+        <div style="width:3.2rem;height:3.2rem;border-radius:50%;background:conic-gradient(#64748b 0 12%,rgba(0,0,0,.1) 12% 100%)"></div>
+        <div style="width:3.2rem;height:3.2rem;border-radius:50%;background:conic-gradient(#64748b 0 40%,rgba(0,0,0,.1) 40% 100%)"></div>
+        <div style="width:3.2rem;height:3.2rem;border-radius:50%;background:conic-gradient(#64748b 0 55%,rgba(0,0,0,.1) 55% 100%)"></div>
+      </div>
+      <div style="height:2.4rem"></div>
+    </div>
+  </div>
+
+  <div class="label" style="color:#fff;margin:.9rem 0 .5rem">C · 全直条明细卡（信息最全，无圆环）</div>
+  <div data-choice="c" onclick="toggleSelect(this)" style="cursor:pointer;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);border-radius:.6rem;padding:.9rem;color:#1e293b;width:19rem;border:1px solid rgba(255,255,255,.5)">
+    <div style="display:flex;justify-content:space-between;margin-bottom:.55rem"><span style="font-weight:700">🟢 美国1</span><span style="font-size:.66rem;color:#475569">Ubuntu · 在线 42 天</span></div>
+    <div style="font-size:.68rem;color:#475569">CPU <span style="float:right">34% · 8 核</span></div>
+    <div style="height:6px;background:rgba(0,0,0,.12);border-radius:3px;margin:.15rem 0 .4rem"><div style="width:34%;height:100%;background:#3b82f6;border-radius:3px"></div></div>
+    <div style="font-size:.68rem;color:#475569">内存 <span style="float:right">9.8G / 16G</span></div>
+    <div style="height:6px;background:rgba(0,0,0,.12);border-radius:3px;margin:.15rem 0 .4rem"><div style="width:61%;height:100%;background:#3b82f6;border-radius:3px"></div></div>
+    <div style="font-size:.68rem;color:#475569">磁盘 <span style="float:right">780G / 1T</span></div>
+    <div style="height:6px;background:rgba(0,0,0,.12);border-radius:3px;margin:.15rem 0 .4rem"><div style="width:78%;height:100%;background:#f59e0b;border-radius:3px"></div></div>
+    <div style="font-size:.68rem;color:#475569">月流量（合计）<span style="float:right">320GB / 1TB</span></div>
+    <div style="height:6px;background:rgba(0,0,0,.12);border-radius:3px;margin:.15rem 0 .4rem"><div style="width:32%;height:100%;background:#10b981;border-radius:3px"></div></div>
+    <div style="font-size:.72rem;display:flex;justify-content:space-between;margin-top:.4rem"><span>↑ 2.1MB/s</span><span>↓ 880KB/s</span></div>
+  </div>
+
+</div>
+
+<p class="subtitle">推荐 <b>B</b>：圆环一眼锁定三大核心指标，卡片下半部保留速度+流量进度条；右侧灰卡演示了掉线遮罩效果。也可以 B/C 之间混搭（如圆环换成直条）。点选或在终端说你的组合。</p>

@@ -1,0 +1,50 @@
+<h2>公开只读展示页：要暴露到什么程度？</h2>
+<p class="subtitle">这是最关键的安全决定。公开页 = 无需登录、任何人（含公网）可见。原本所有数据都在登录后。请选一个暴露级别。</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>仅汇总状态（最保守 · 推荐）</h3>
+      <p>只显示：在线/离线/告警 数量、总设备数、整体健康度。<b>不暴露</b>主机名、IP、单机指标、拓扑。像一个"服务整体正常"的状态灯牌。</p>
+      <div class="mockup" style="margin-top:.6rem">
+        <div class="mockup-header">公开页预览</div>
+        <div class="mockup-body">
+          <div style="display:flex;gap:1rem;flex-wrap:wrap">
+            <div class="placeholder" style="flex:1;min-width:90px;text-align:center"><div style="font-size:1.6rem;font-weight:700">18</div><div class="label">在线</div></div>
+            <div class="placeholder" style="flex:1;min-width:90px;text-align:center"><div style="font-size:1.6rem;font-weight:700">1</div><div class="label">离线</div></div>
+            <div class="placeholder" style="flex:1;min-width:90px;text-align:center"><div style="font-size:1.6rem;font-weight:700">0</div><div class="label">告警</div></div>
+          </div>
+          <p class="label" style="margin-top:.6rem">✓ 所有系统运行正常</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>脱敏设备列表</h3>
+      <p>显示每台设备的状态灯 + CPU/内存/磁盘 百分比，但<b>主机名打码</b>（如 host-01、srv-***），<b>不含</b> IP、流量绝对值、历史曲线。</p>
+      <div class="mockup" style="margin-top:.6rem">
+        <div class="mockup-header">公开页预览</div>
+        <div class="mockup-body">
+          <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border,#ccc)"><span>🟢 host-01</span><span class="label">CPU 12% · MEM 40%</span></div>
+          <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border,#ccc)"><span>🟢 host-02</span><span class="label">CPU 8% · MEM 33%</span></div>
+          <div style="display:flex;justify-content:space-between;padding:.3rem 0"><span>🔴 host-03</span><span class="label">离线</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>完整只读镜像</h3>
+      <p>与登录后看板几乎一样：真实主机名、单机指标、历史曲线、网卡/磁盘明细，只是<b>不能编辑</b>（不能撤销设备、不能建 token、不能改配置）。</p>
+      <p class="label" style="color:#c0392b">⚠ 等于把全部监控情报公开，攻击者可据此摸清你的基础设施。</p>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1rem">我的建议是 <b>A</b>：既满足"对外展示服务健康"，又几乎不泄露可被利用的情报。若你确实要展示单机，B 是有节制的折中。C 我不推荐。你也可以描述一个介于其间的组合。</p>

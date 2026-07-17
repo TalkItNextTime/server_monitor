@@ -1,0 +1,51 @@
+<h2>背景图/视频之上，内容面板用哪种质感？</h2>
+<p class="subtitle">背景铺满整个页面（视频静音循环播放）。数据面板悬浮其上——三种处理方式，直接看效果。</p>
+
+<div class="cards">
+  <div class="card" data-choice="solid" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:0">
+      <div style="background:linear-gradient(120deg,#1a2980,#26d0ce);padding:1.2rem;border-radius:.4rem .4rem 0 0">
+        <div style="background:#ffffff;border-radius:.5rem;padding:.8rem;color:#1e293b">
+          <div style="font-weight:700;margin-bottom:.3rem">🟢 美国1</div>
+          <div style="font-size:.8rem;color:#475569">↑2.1MB/s ↓880KB/s · 已用 320GB / 1TB</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A · 实心面板</h3>
+      <p>面板完全不透明，背景只在面板间隙可见。可读性最强，背景沦为“边框装饰”。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="frosted" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:0">
+      <div style="background:linear-gradient(120deg,#1a2980,#26d0ce);padding:1.2rem;border-radius:.4rem .4rem 0 0">
+        <div style="background:rgba(255,255,255,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:.5rem;padding:.8rem;color:#1e293b;border:1px solid rgba(255,255,255,.5)">
+          <div style="font-weight:700;margin-bottom:.3rem">🟢 美国1</div>
+          <div style="font-size:.8rem;color:#334155">↑2.1MB/s ↓880KB/s · 已用 320GB / 1TB</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B · 磨砂玻璃（推荐）</h3>
+      <p>半透明 + 背景虚化（backdrop-blur）。背景透出来有沉浸感，文字下方始终有虚化底衬保证可读。深色模式用半透明黑玻璃。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="transparent" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:0">
+      <div style="background:linear-gradient(120deg,#1a2980,#26d0ce);padding:1.2rem;border-radius:.4rem .4rem 0 0">
+        <div style="background:rgba(255,255,255,.18);border-radius:.5rem;padding:.8rem;color:#fff;border:1px solid rgba(255,255,255,.35)">
+          <div style="font-weight:700;margin-bottom:.3rem;text-shadow:0 1px 3px rgba(0,0,0,.4)">🟢 美国1</div>
+          <div style="font-size:.8rem;text-shadow:0 1px 3px rgba(0,0,0,.4)">↑2.1MB/s ↓880KB/s · 已用 320GB / 1TB</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C · 高透明度</h3>
+      <p>面板近乎全透，靠文字阴影保证辨识。背景最大化展示，但遇到高对比背景（亮色视频画面）时数据可读性会打折。</p>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1rem">推荐 <b>B 磨砂玻璃</b>：兼顾沉浸感与可读性，且掉线节点的“灰色遮罩”效果在磨砂面板上表现也最自然。选哪个？</p>

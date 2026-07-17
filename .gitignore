@@ -1,0 +1,49 @@
+# Binaries
+/bin/
+/dist/
+server
+agent
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test & coverage
+*.test
+*.out
+coverage.html
+coverage.out
+
+# Go workspace
+go.work
+go.work.sum
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Runtime data (local dev)
+*.db
+*.db-shm
+*.db-wal
+/data/
+
+# Secrets (never commit)
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+# Frontend
+web/node_modules/
+web/dist/
+web/coverage/
+web/test-results/
+web/playwright-report/
+web/.playwright/

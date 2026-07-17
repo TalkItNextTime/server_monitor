@@ -1,0 +1,530 @@
+openapi: 3.0.3
+info:
+  title: server-monitor API
+  version: 1.0.0
+  description: |
+    HTTPS-only agent enrollment and metric ingestion, single-admin session
+    authentication, and management REST APIs for agents, enrollment tokens, and
+    metric history. TLS is terminated by a user-managed reverse proxy.
+    WebSocket, alert API, and remote-command API are not implemented.
+servers:
+  - url: https://monitor.example.com
+paths:
+  /healthz:
+    get:
+      summary: Process liveness
+      responses:
+        '200': { description: OK }
+  /readyz:
+    get:
+      summary: Database readiness
+      responses:
+        '200': { description: Ready }
+        '503': { description: Unavailable }
+  /api/v1/auth/status:
+    get:
+      summary: Whether the single admin account has been initialized
+      security: []
+      responses:
+        '200':
+          description: Initialization status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [initialized]
+                properties:
+                  initialized: { type: boolean }
+  /api/v1/auth/login:
+    post:
+      summary: Password-only login for the single admin
+      description: |
+        No username field. On success sets HttpOnly Secure SameSite=Lax cookie
+        `sm_session` (Path=/) and returns a CSRF token. Rate-limited by direct
+        peer address (X-Forwarded-For is not trusted). Generic 401 on failure.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [password]
+              properties:
+                password: { type: string, minLength: 12, maxLength: 1024 }
+      responses:
+        '200':
+          description: Authenticated
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: Also sets sm_csrf=...; Path=/; Secure; SameSite=Strict (not HttpOnly)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [csrf_token, expires_at]
+                properties:
+                  csrf_token: { type: string }
+                  expires_at: { type: string, format: date-time }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: Invalid credentials (generic)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/AuthTooLarge' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/auth/session:
+    get:
+      summary: Current session probe
+      description: Returns authenticated=false without a valid cookie. A valid session returns expiry and does not rotate CSRF; clients retain the login-issued sm_csrf cookie.
+      parameters:
+        - name: Cookie
+          in: header
+          schema: { type: string }
+          description: sm_session=...
+      responses:
+        '200':
+          description: Session status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [authenticated]
+                properties:
+                  authenticated: { type: boolean }
+                  expires_at: { type: string, format: date-time }
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke session and clear cookie
+      parameters:
+        - name: Cookie
+          in: header
+          required: true
+          schema: { type: string }
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: logged_out }
+        '401': { description: Missing or invalid session }
+        '403': { description: Missing or invalid CSRF token }
+  /v1/agent/enroll:
+    post:
+      summary: Consume a one-time bootstrap token and enroll an agent
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EnrollmentRequest' }
+      responses:
+        '201':
+          description: Agent credentials issued once
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnrollmentResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: Invalid, expired, or previously used token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/agent/metrics:
+    post:
+      summary: Ingest a versioned metric batch
+      description: Sample timestamps more than 5 minutes ahead of server UTC are rejected with `400 timestamp_out_of_range` to prevent clock-skew poisoning of latest/online state.
+      security:
+        - AgentCredential: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MetricBatch' }
+      responses:
+        '202': { description: Accepted, including idempotent duplicates }
+        '400':
+          description: Malformed/invalid payload or timestamp more than 5 minutes in the future (`timestamp_out_of_range`)
+        '401': { description: Missing, malformed, invalid, or revoked credential }
+        '403': { description: Request agent_id differs from authenticated identity }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/admin/agents:
+    get:
+      summary: List enrolled agents with latest metrics
+      description: |
+        Returns agents LEFT JOINed to metric_latest only (no history scan).
+        `online` is derived from last_seen_at or latest metric timestamp within a
+        3-minute window. Malformed latest payloads return partial fields and warnings.
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Agent list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [agents]
+                properties:
+                  agents:
+                    type: array
+                    items: { $ref: '#/components/schemas/AgentView' }
+        '401': { description: Missing or invalid admin session }
+  /api/v1/admin/agents/{id}:
+    get:
+      summary: Agent detail including metadata
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Agent overview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentView' }
+        '401': { description: Missing or invalid admin session }
+        '404': { description: Agent not found }
+  /api/v1/admin/agents/{id}/metrics:
+    get:
+      summary: Metric history for an agent
+      description: |
+        Range max 7 days; default last 1 hour. Step defaults by span (15s/1m/5m)
+        or accepts 15s/1m/5m/1h (or duration 15s..1h). Max 10,000 points.
+        Downsamples deterministically across the complete indexed range (last valid
+        sample per step bucket) while streaming raw rows so payload memory remains
+        bounded by the <=10,000 bucket count. Malformed samples are omitted with
+        `omitted_malformed` and a warning.
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+        - name: step
+          in: query
+          schema: { type: string, example: 15s }
+      responses:
+        '200':
+          description: Time series
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HistoryResult' }
+        '400': { description: Invalid range/step/point budget }
+        '401': { description: Missing or invalid admin session }
+        '404': { description: Agent not found }
+  /api/v1/admin/agents/{id}/revoke:
+    post:
+      summary: Revoke agent credentials (idempotent)
+      description: |
+        Marks agent status revoked. Re-checks admin session validity inside the
+        same store transaction before commit. Requires CSRF double-submit.
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: revoked }
+                  id: { type: string }
+        '401': { description: Missing/invalid session }
+        '403': { description: CSRF invalid }
+        '404': { description: Agent not found }
+    delete:
+      summary: Revoke agent credentials (idempotent DELETE)
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Revoked }
+        '401': { description: Missing/invalid session }
+        '403': { description: CSRF invalid }
+        '404': { description: Agent not found }
+  /api/v1/admin/enrollment-tokens:
+    post:
+      summary: Create a one-time enrollment token
+      description: |
+        Returns the raw token once. Only the argon2id hash is stored. Audit event
+        `token_created` records ttl_seconds only (never the raw token). Rate-limited
+        by direct peer. Session re-checked in the same transaction as insert.
+      security:
+        - AdminSession: []
+      parameters:
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ttl_seconds]
+              properties:
+                ttl_seconds: { type: integer, minimum: 60, maximum: 86400 }
+                label: { type: string, maxLength: 128 }
+      responses:
+        '201':
+          description: Token issued once
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, expires_at, id]
+                properties:
+                  token: { type: string, description: Raw token; returned once }
+                  expires_at: { type: string, format: date-time }
+                  id: { type: string, format: uuid }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { description: Missing/invalid session }
+        '403': { description: CSRF invalid }
+        '413': { $ref: '#/components/responses/AuthTooLarge' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+components:
+  securitySchemes:
+    AgentCredential:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Exact form `Agent <agent_id>:<credential>`. Never accepted for admin routes.
+    AdminSession:
+      type: apiKey
+      in: cookie
+      name: sm_session
+      description: Opaque HttpOnly admin session cookie; state-changing methods also require matching sm_csrf cookie + X-CSRF-Token + server-side hash.
+  responses:
+    BadRequest:
+      description: Malformed JSON or validation failure
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooLarge:
+      description: Request exceeds the 512 KiB body limit
+    AuthTooLarge:
+      description: Auth request exceeds the 64 KiB body limit
+    RateLimited:
+      description: Fixed-window in-memory request limit exceeded
+  schemas:
+    EnrollmentRequest:
+      type: object
+      additionalProperties: false
+      required: [token, public_key, hostname, os, arch, agent_version]
+      properties:
+        token: { type: string }
+        public_key: { type: string, description: Base64 encoded 32-byte Ed25519 key }
+        hostname: { type: string, maxLength: 255 }
+        os: { type: string, maxLength: 64 }
+        arch: { type: string, maxLength: 64 }
+        agent_version: { type: string, maxLength: 64 }
+    EnrollmentResponse:
+      type: object
+      required: [agent_id, credential, server_time]
+      properties:
+        agent_id: { type: string, format: uuid }
+        credential: { type: string, description: Returned once; store securely }
+        server_time: { type: string, format: date-time }
+    MetricBatch:
+      type: object
+      additionalProperties: false
+      required: [protocol_version, agent_id, timestamp, sequence, cpu, memory, load, uptime_seconds, process_count, disks, nics]
+      properties:
+        protocol_version: { type: integer, enum: [1] }
+        agent_id: { type: string }
+        timestamp: { type: string, format: date-time }
+        sequence: { type: integer, minimum: 0 }
+        cpu: { $ref: '#/components/schemas/CPU' }
+        memory: { $ref: '#/components/schemas/Memory' }
+        load: { $ref: '#/components/schemas/Load' }
+        uptime_seconds: { type: integer, minimum: 0 }
+        process_count: { type: integer, minimum: 0 }
+        disks: { type: array, maxItems: 128, items: { $ref: '#/components/schemas/Disk' } }
+        nics: { type: array, maxItems: 128, items: { $ref: '#/components/schemas/NIC' } }
+        traffic: { $ref: '#/components/schemas/Traffic', description: Optional persisted current-cycle accounting }
+    Traffic:
+      type: object
+      additionalProperties: false
+      required: [cycle_key, reset_day, timezone, rx_bytes, tx_bytes]
+      properties:
+        cycle_key: { type: string, example: '2026-07-01@UTC' }
+        reset_day: { type: integer, minimum: 1, maximum: 28 }
+        timezone: { type: string, description: IANA timezone }
+        rx_bytes: { type: integer, minimum: 0 }
+        tx_bytes: { type: integer, minimum: 0 }
+        nics:
+          type: array
+          maxItems: 128
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, rx_bytes, tx_bytes]
+            properties:
+              name: { type: string }
+              rx_bytes: { type: integer, minimum: 0 }
+              tx_bytes: { type: integer, minimum: 0 }
+    CPU:
+      type: object
+      additionalProperties: false
+      properties:
+        usage_percent: { type: number, minimum: 0, maximum: 100 }
+        core_count: { type: integer, minimum: 0, description: Logical CPU core count from /proc/stat }
+    Memory:
+      type: object
+      additionalProperties: false
+      properties:
+        total_bytes: { type: integer, minimum: 0 }
+        used_bytes: { type: integer, minimum: 0 }
+        available_bytes: { type: integer, minimum: 0 }
+        usage_percent: { type: number, minimum: 0, maximum: 100 }
+    Load:
+      type: object
+      additionalProperties: false
+      properties:
+        load1: { type: number, minimum: 0 }
+        load5: { type: number, minimum: 0 }
+        load15: { type: number, minimum: 0 }
+    Disk:
+      type: object
+      additionalProperties: false
+      properties:
+        mount: { type: string }
+        device: { type: string }
+        fs_type: { type: string }
+        total_bytes: { type: integer, minimum: 0 }
+        used_bytes: { type: integer, minimum: 0 }
+        free_bytes: { type: integer, minimum: 0 }
+        usage_percent: { type: number, minimum: 0, maximum: 100 }
+    NIC:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string }
+        rx_bytes_total: { type: integer, minimum: 0, description: Cumulative received bytes }
+        tx_bytes_total: { type: integer, minimum: 0, description: Cumulative transmitted bytes }
+        rx_bytes_per_second: { type: number, minimum: 0, description: Received-byte rate since prior sample; zero for first sample or rollback }
+        tx_bytes_per_second: { type: number, minimum: 0, description: Transmitted-byte rate since prior sample; zero for first sample or rollback }
+        rx_packets_total: { type: integer, minimum: 0, nullable: true, description: Optional cumulative received packets; omitted if the sysfs field was unreadable }
+        tx_packets_total: { type: integer, minimum: 0, nullable: true, description: Optional cumulative transmitted packets; omitted if the sysfs field was unreadable }
+        rx_packets_per_second: { type: number, minimum: 0, nullable: true, description: Optional received-packet rate since the last valid sample }
+        tx_packets_per_second: { type: number, minimum: 0, nullable: true, description: Optional transmitted-packet rate since the last valid sample }
+        rx_errors_total: { type: integer, minimum: 0, nullable: true, description: Optional cumulative receive errors; omitted if the sysfs field was unreadable }
+        tx_errors_total: { type: integer, minimum: 0, nullable: true, description: Optional cumulative transmit errors; omitted if the sysfs field was unreadable }
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: { type: string }
+        message: { type: string }
+    AgentView:
+      type: object
+      properties:
+        id: { type: string }
+        hostname: { type: string }
+        os: { type: string }
+        arch: { type: string }
+        agent_version: { type: string }
+        status: { type: string, enum: [active, revoked] }
+        created_at: { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time, nullable: true }
+        online: { type: boolean }
+        latest: { $ref: '#/components/schemas/LatestMetrics' }
+        metadata: { type: object, additionalProperties: true }
+        warnings:
+          type: array
+          items: { type: string }
+    LatestMetrics:
+      type: object
+      properties:
+        timestamp: { type: string, format: date-time }
+        cpu_usage_percent: { type: number }
+        memory: { $ref: '#/components/schemas/Memory' }
+        load: { $ref: '#/components/schemas/Load' }
+        network:
+          type: object
+          properties:
+            rx_bytes_per_second: { type: number }
+            tx_bytes_per_second: { type: number }
+            rx_bytes_total: { type: integer }
+            tx_bytes_total: { type: integer }
+        traffic:
+          type: object
+          properties:
+            rx_bytes: { type: integer }
+            tx_bytes: { type: integer }
+            cycle_key: { type: string }
+        disks:
+          type: array
+          items: { $ref: '#/components/schemas/Disk' }
+        nics:
+          type: array
+          items: { $ref: '#/components/schemas/NIC' }
+        max_disk_usage_percent: { type: number }
+    HistoryResult:
+      type: object
+      required: [agent_id, from, to, step_seconds, points, omitted_malformed]
+      properties:
+        agent_id: { type: string }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        step_seconds: { type: integer }
+        points:
+          type: array
+          maxItems: 10000
+          items: { $ref: '#/components/schemas/HistoryPoint' }
+        omitted_malformed: { type: integer }
+        warning: { type: string }
+    HistoryPoint:
+      type: object
+      properties:
+        ts: { type: string, format: date-time }
+        cpu_usage_percent: { type: number }
+        memory_usage_percent: { type: number }
+        rx_bytes_per_second: { type: number }
+        tx_bytes_per_second: { type: number }
+        traffic_rx_bytes: { type: integer }
+        traffic_tx_bytes: { type: integer }

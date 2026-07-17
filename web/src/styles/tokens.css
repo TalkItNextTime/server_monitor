@@ -1,0 +1,202 @@
+/* Signal room / oscilloscope paper — light default, selected dark theme. */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --surface-page: #f5f7f8;
+  --surface-panel: #ffffff;
+  --surface-inset: #eef2f4;
+  --surface-rail: #e7edf0;
+
+  --ink: #10212b;
+  --ink-muted: #64757f;
+  --ink-faint: #8a9aa3;
+
+  --signal: #167d9a;
+  --signal-strong: #0f627a;
+  --secondary: #4357ad;
+
+  /* Site brand (overridden by SiteThemeProvider when an admin theme_color is
+     set); defaults mirror --signal so an unthemed install looks unchanged. */
+  --brand: #167d9a;
+  --brand-strong: #0f627a;
+
+  --status-good: #25865a;
+  --status-warning: #c5742f;
+  --status-critical: #b33a3a;
+  --status-offline: #64757f;
+
+  /* Chart series (validated categorical pair — reference palette) */
+  --series-rx: #2a78d6;
+  --series-tx: #eb6834;
+  --series-cpu: #2a78d6;
+  --series-mem: #4a3aa7;
+
+  --chart-surface: #ffffff;
+  --chart-grid: #d9e1e6;
+  --chart-axis: #8a9aa3;
+
+  --border: rgba(16, 33, 43, 0.12);
+  --border-strong: rgba(16, 33, 43, 0.22);
+  --focus-ring: #167d9a;
+  --shadow-panel: 0 1px 0 rgba(16, 33, 43, 0.04), 0 8px 24px rgba(16, 33, 43, 0.04);
+
+  --nav-width: 13.5rem;
+  --header-height: 3.25rem;
+  --rail-height: 1.75rem;
+  --radius: 2px;
+  --content-max: 88rem;
+
+  --font-display: 'Bahnschrift SemiCondensed', 'Bahnschrift', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --font-body: Aptos, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Cascadia Code', ui-monospace, Consolas, monospace;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --surface-page: #0f1a20;
+  --surface-panel: #15232b;
+  --surface-inset: #0c151a;
+  --surface-rail: #101c23;
+
+  --ink: #e8eef1;
+  --ink-muted: #9aadb8;
+  --ink-faint: #6f828e;
+
+  --signal: #3aa8c4;
+  --signal-strong: #5dc0d8;
+  --secondary: #7b8fd6;
+
+  --brand: #3aa8c4;
+  --brand-strong: #5dc0d8;
+
+  --status-good: #3cb37a;
+  --status-warning: #d68a42;
+  --status-critical: #e06a6a;
+  --status-offline: #8a9aa3;
+
+  --series-rx: #3987e5;
+  --series-tx: #d95926;
+  --series-cpu: #3987e5;
+  --series-mem: #9085e9;
+
+  --chart-surface: #15232b;
+  --chart-grid: #2a3b46;
+  --chart-axis: #6f828e;
+
+  --border: rgba(232, 238, 241, 0.1);
+  --border-strong: rgba(232, 238, 241, 0.2);
+  --focus-ring: #3aa8c4;
+  --shadow-panel: 0 1px 0 rgba(0, 0, 0, 0.25), 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, transparent 0, transparent calc(100% - 1px), var(--border) 100%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 23px,
+      rgba(16, 33, 43, 0.025) 24px
+    ),
+    var(--surface-page);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+[data-theme='dark'] body {
+  background:
+    linear-gradient(180deg, transparent 0, transparent calc(100% - 1px), var(--border) 100%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 23px,
+      rgba(232, 238, 241, 0.02) 24px
+    ),
+    var(--surface-page);
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+a {
+  color: var(--signal-strong);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: path(rect(0 0 0 0));
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "server-e2e",
+      "runtimeExecutable": "C:/Users/Admin/source/repos/server_monitor/bin/server-monitor-server.exe",
+      "runtimeArgs": ["serve", "--config", "C:/Users/Admin/sm-e2e/server.yaml"],
+      "port": 18080
+    },
+    {
+      "name": "web-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "web"],
+      "port": 5173
+    }
+  ]
+}

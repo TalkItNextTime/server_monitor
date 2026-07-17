@@ -1,0 +1,22 @@
+# Agent configuration example.
+#
+# This project intentionally supports only a flat YAML key: value format. Nested maps,
+# lists, anchors, tags, and multi-document YAML are not supported. Quote values when useful.
+# Precedence: CLI flags > SM_* environment variables > this file > built-in defaults.
+
+# Must be an HTTPS URL for the externally reachable reverse proxy.
+server_url: "https://monitor.example.com"
+
+# Go duration (10s through 60s) or bare seconds (10 through 60).
+sample_interval: "10s"
+
+# Linux runtime state directory for identity.json and traffic.json.
+# Metric push uses a memory-only queue (max 2 latest batches); there is no on-disk metric spool in v1.
+# Enrollment tokens are NOT stored here or in this file; use --token, --token-stdin, or SM_ENROLLMENT_TOKEN.
+state_dir: "/var/lib/server-monitor"
+
+# Current-cycle traffic accounting. Day is 1-28; timezone is an IANA name.
+traffic_reset_day: 1
+traffic_timezone: "UTC"
+# CSV interface names to exclude in addition to loopback lo.
+traffic_exclude_names: "docker0,veth0"

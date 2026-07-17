@@ -1,0 +1,48 @@
+[Unit]
+Description=server-monitor agent
+Documentation=https://github.com/server-monitor/server-monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Prefer a dedicated system user. If DynamicUser is used instead, StateDirectory
+# still provides a persistent /var/lib/server-monitor owned by the service.
+User=server-monitor-agent
+Group=server-monitor-agent
+# Persistent state for identity.json and traffic.json (mode managed by systemd).
+StateDirectory=server-monitor
+StateDirectoryMode=0700
+# Configuration is read-only for the service.
+ConfigurationDirectory=server-monitor
+ExecStart=/usr/local/bin/agent run --config /etc/server-monitor/agent.yaml
+Restart=on-failure
+# Exit 78 means credential revoked/unauthorized; operator must re-enroll.
+RestartPreventExitStatus=78
+RestartSec=5s
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+# Allow writing only the state directory (StateDirectory is writable under ProtectSystem=strict).
+# No inbound listen capability is granted; agent is outbound HTTPS only.
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateDevices=true
+
+# Ensure state path permissions remain private to the service user.
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

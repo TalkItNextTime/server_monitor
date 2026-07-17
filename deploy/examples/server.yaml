@@ -1,0 +1,17 @@
+# Server configuration example.
+#
+# This project intentionally supports only a flat YAML key: value format. Nested maps,
+# lists, anchors, tags, and multi-document YAML are not supported. Quote values when useful.
+# Precedence: CLI flags > SM_* environment variables > this file > built-in defaults.
+
+# HTTP is bound to loopback; terminate external TLS in your reverse proxy.
+listen_addr: "127.0.0.1:8080"
+
+# Ensure the service account can create the parent directory and database files.
+db_path: "/var/lib/server-monitor/server.db"
+
+# Optional: standard base64 encoding of exactly 32 bytes. Keep it out of version control.
+# master_key: "replace-with-base64-encoded-32-byte-key"
+
+# Optional external HTTPS URL used by agents. TLS remains at your reverse proxy.
+# public_url: "https://monitor.example.com"

@@ -1,0 +1,38 @@
+<h2>“Ping 延迟” 具体指哪一种？</h2>
+<p class="subtitle">系统的铁律：agent 只做出站连接、<b>没有任何监听端口</b>，服务器<b>无法主动连回</b>被监控机。所以“延迟”只能有下面几种来源，请选一个。</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>上报延迟 / 心跳新鲜度（零改动架构 · 推荐）</h3>
+      <p>展示页显示“该节点上次上报距今 Xs”，或 agent 上报时带上的 <b>RTT（agent→服务器往返耗时）</b>。这天然衡量了节点到中心的网络质量，完全不违反“只出站”原则。</p>
+      <div class="mockup" style="margin-top:.6rem">
+        <div class="mockup-header">节点行预览</div>
+        <div class="mockup-body">
+          <div style="display:flex;justify-content:space-between"><span>🟢 美国1</span><span class="label">↑2.1MB/s ↓880KB/s · 到中心 43ms</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Agent 端出站探测（agent 主动 ping 目标）</h3>
+      <p>在后台给某个 agent 下发“探测目标列表”（如 8.8.8.8、你的业务域名），<b>由 agent 自己发起 ping/TCP 拨测</b>，把延迟结果随指标一起上报。仍然是 agent 出站，不破坏架构，但需要扩展协议 + 配置下发通道。</p>
+      <p class="label">✓ 可测“节点到外部服务”的连通性 &nbsp; ⚠ 工作量中等（协议/配置/agent 采集）</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>服务器主动 ping 各节点</h3>
+      <p>中心服务器周期性 ping 每台被监控机，测中心→节点延迟。</p>
+      <p class="label" style="color:#c0392b">✗ 直接违反“agent 无监听端口 / 只出站”的核心安全前提——被监控机根本不接受入站探测。<b>不可行</b>，除非放弃该安全边界。</p>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1rem"><b>推荐 A</b>：立刻可用、零协议改动，“到中心 43ms”对判断节点网络质量已经很实用。若你要的是“节点能不能连通某个外部服务”，那就是 <b>B</b>，我会把它作为一个独立扩展模块设计。<b>C 不可行</b>。你要哪个？（也可 A+B 都要，B 作为二期）</p>

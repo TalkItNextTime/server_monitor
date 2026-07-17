@@ -1,0 +1,51 @@
+<h2>主题色自定义：给到什么自由度？</h2>
+<p class="subtitle">主题色会应用到按钮、链接、高亮、图表主色等。状态语义色（在线绿/离线灰/告警红）保持不变，不跟随主题色。</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>预设主题色板（安全 · 简单）</h3>
+      <p>提供 6–8 个精选颜色，管理员点选其一。每个都预先校过明暗两种模式下的对比度，不会出现看不清的组合。</p>
+      <div style="display:flex;gap:.5rem;margin-top:.6rem">
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#3b82f6" title="蓝"></div>
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#8b5cf6" title="紫"></div>
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#10b981" title="绿"></div>
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#f59e0b" title="橙"></div>
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#ef4444" title="红"></div>
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#06b6d4" title="青"></div>
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#ec4899" title="粉"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>自由取色器（最大自由）</h3>
+      <p>管理员用取色器/输入十六进制值随意选主色，系统自动派生 hover、浅色底、图表色等。自由，但极端颜色（近白/近黑/低饱和）可能导致文字对比度差。</p>
+      <div style="display:flex;align-items:center;gap:.6rem;margin-top:.6rem">
+        <div style="width:2.4rem;height:2.4rem;border-radius:.4rem;background:linear-gradient(135deg,#f00,#0f0,#00f)"></div>
+        <input class="mock-input" style="width:7rem" value="#7c3aed" readonly>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>预设色板 + 自定义入口（推荐）</h3>
+      <p>默认给预设色板一键选；旁边留一个“自定义”取色器给想精确匹配品牌色的人。系统对自定义色做自动对比度兜底（文字自动选黑/白）。</p>
+      <div style="display:flex;gap:.5rem;align-items:center;margin-top:.6rem">
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#3b82f6"></div>
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#8b5cf6"></div>
+        <div style="width:2rem;height:2rem;border-radius:50%;background:#10b981"></div>
+        <span class="label">…</span>
+        <div style="width:2rem;height:2rem;border-radius:50%;border:2px dashed #999;display:flex;align-items:center;justify-content:center;font-size:1rem">+</div>
+        <span class="label">自定义</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1rem">推荐 <b>C</b>：日常用预设省心，需要时又能精确指定。你选哪个？</p>

@@ -1,0 +1,353 @@
+/* Site theme layer: background media + panel material variants + offline card
+   treatment. Status colors (--status-*) never follow --brand. */
+
+/* Per-brand accent pairs, set by SiteThemeProvider via [data-brand] on <html>.
+   Light mode: strong = darker shade. Dark mode: base/strong = lighter shades
+   (Tailwind 400/300) so links (color: var(--signal-strong)) stay legible on
+   the dark page. Status colors are intentionally omitted — semantics fixed. */
+[data-brand='blue'] { --brand: #3b82f6; --brand-strong: #2563eb; --signal: #3b82f6; --signal-strong: #2563eb; --focus-ring: #3b82f6; }
+[data-theme='dark'][data-brand='blue'] { --brand: #60a5fa; --brand-strong: #93c5fd; --signal: #60a5fa; --signal-strong: #93c5fd; --focus-ring: #60a5fa; }
+
+[data-brand='violet'] { --brand: #8b5cf6; --brand-strong: #7c3aed; --signal: #8b5cf6; --signal-strong: #7c3aed; --focus-ring: #8b5cf6; }
+[data-theme='dark'][data-brand='violet'] { --brand: #a78bfa; --brand-strong: #c4b5fd; --signal: #a78bfa; --signal-strong: #c4b5fd; --focus-ring: #a78bfa; }
+
+[data-brand='green'] { --brand: #10b981; --brand-strong: #059669; --signal: #10b981; --signal-strong: #059669; --focus-ring: #10b981; }
+[data-theme='dark'][data-brand='green'] { --brand: #34d399; --brand-strong: #6ee7b7; --signal: #34d399; --signal-strong: #6ee7b7; --focus-ring: #34d399; }
+
+[data-brand='amber'] { --brand: #f59e0b; --brand-strong: #d97706; --signal: #f59e0b; --signal-strong: #d97706; --focus-ring: #f59e0b; }
+[data-theme='dark'][data-brand='amber'] { --brand: #fbbf24; --brand-strong: #fcd34d; --signal: #fbbf24; --signal-strong: #fcd34d; --focus-ring: #fbbf24; }
+
+[data-brand='red'] { --brand: #ef4444; --brand-strong: #dc2626; --signal: #ef4444; --signal-strong: #dc2626; --focus-ring: #ef4444; }
+[data-theme='dark'][data-brand='red'] { --brand: #f87171; --brand-strong: #fca5a5; --signal: #f87171; --signal-strong: #fca5a5; --focus-ring: #f87171; }
+
+[data-brand='cyan'] { --brand: #06b6d4; --brand-strong: #0891b2; --signal: #06b6d4; --signal-strong: #0891b2; --focus-ring: #06b6d4; }
+[data-theme='dark'][data-brand='cyan'] { --brand: #22d3ee; --brand-strong: #67e8f9; --signal: #22d3ee; --signal-strong: #67e8f9; --focus-ring: #22d3ee; }
+
+[data-brand='pink'] { --brand: #ec4899; --brand-strong: #db2777; --signal: #ec4899; --signal-strong: #db2777; --focus-ring: #ec4899; }
+[data-theme='dark'][data-brand='pink'] { --brand: #f472b6; --brand-strong: #f9a8d4; --signal: #f472b6; --signal-strong: #f9a8d4; --focus-ring: #f472b6; }
+
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+}
+
+.app-bg video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--surface-page) 35%, transparent);
+}
+
+/* Panel material variants apply only when a background is active;
+   solid keeps the default opaque look. */
+[data-bg='image'][data-panel='frosted'] .panel,
+[data-bg='video'][data-panel='frosted'] .panel {
+  background: color-mix(in srgb, var(--surface-panel) 72%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in srgb, var(--surface-panel) 50%, transparent);
+}
+
+[data-bg='image'][data-panel='transparent'] .panel,
+[data-bg='video'][data-panel='transparent'] .panel {
+  background: color-mix(in srgb, var(--surface-panel) 22%, transparent);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Offline node treatment (consumed by NodeCard in G3): grey ring + scrim +
+   frozen greyscale content. */
+.node-card--offline {
+  border: 2px solid var(--status-offline) !important;
+  position: relative;
+}
+
+.node-card--offline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--status-offline) 28%, transparent);
+  pointer-events: none;
+}
+
+.node-card--offline > *:not(.node-card-offline-badge) {
+  filter: grayscale(1);
+  opacity: 0.75;
+}
+
+/* ---- Public NodeCard (G3): shared + per-variant layout ---- */
+.node-card {
+  display: block;
+  position: relative;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface-panel);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.node-card:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+}
+
+.node-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.node-card-status-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  flex: none;
+}
+
+.node-card-alias {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.node-card-flag {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.node-card-rings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  justify-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.ring-gauge-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ring-gauge {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(
+    var(--ring-color) calc(var(--ring-pct) * 1%),
+    var(--surface-inset) 0
+  );
+}
+
+.ring-gauge-inner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--surface-panel);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.ring-gauge-label {
+  font-size: 0.72rem;
+  color: var(--text-muted, inherit);
+}
+
+.node-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.node-card-speeds {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.node-card-metric-label {
+  font-size: 0.72rem;
+  color: var(--text-muted, inherit);
+}
+
+.node-card-metric-value {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.node-card-traffic-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.3rem;
+}
+
+.linear-bar {
+  height: 0.4rem;
+  border-radius: 0.25rem;
+  background: var(--surface-inset);
+  overflow: hidden;
+}
+
+.linear-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.2s ease;
+}
+
+/* compact variant: ONE machine per horizontal row (mockup 紧凑行) — the four
+   groups (header | speeds | bars | traffic) are direct flex children.
+   flex-wrap lets narrow screens degrade gracefully. */
+.node-card--compact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.6rem 0.9rem;
+}
+
+.node-card--compact .node-card-header {
+  min-width: 8rem;
+  margin: 0;
+}
+
+.node-card--compact .node-card-speeds {
+  min-width: 10rem;
+}
+
+.node-card--compact .node-card-compact-bars {
+  flex: 1;
+  min-width: 12rem;
+  display: flex;
+  gap: 0.8rem;
+  margin: 0;
+}
+
+.node-card--compact .node-card-traffic {
+  flex: 1.2;
+  min-width: 12rem;
+}
+
+.node-card-compact-metric {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.node-card-compact-metric .linear-bar {
+  flex: 1;
+}
+
+/* bars variant */
+.node-card-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.node-card-bar-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr 3rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.node-card-bar-row .node-card-metric-value {
+  text-align: right;
+}
+
+.node-card--bars .node-card-speeds {
+  margin-top: 0.5rem;
+}
+
+/* offline badge: above the ::after scrim, excluded from greyscale via the
+   :not() selector above. */
+.node-card-offline-badge {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 1;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--status-offline);
+  white-space: nowrap;
+}
+
+.card-style-toggle {
+  gap: 0.35rem;
+}
+
+/* ---- public pages (G4) ---- */
+.public-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.public-header {
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+}
+
+.public-header-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.public-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: inherit;
+}
+
+.public-admin-link {
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.public-main {
+  flex: 1;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.public-node-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.9rem;
+}
+
+.public-node-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
